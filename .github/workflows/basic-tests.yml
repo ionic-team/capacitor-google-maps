@@ -20,10 +20,10 @@ jobs:
 
   build-example-app-android:
     needs: ['verify-packages']
-    runs-on: 'macos-15'
+    runs-on: 'xcode-27'
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: 'Setup Tools'
@@ -36,10 +36,10 @@ jobs:
 
   build-example-app-ios:
     needs: ['verify-packages']
-    runs-on: 'macos-15'
+    runs-on: 'xcode-27'
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: 'Setup Tools'
@@ -52,10 +52,10 @@ jobs:
 
   build-example-app-spm-ios:
     needs: ['verify-packages']
-    runs-on: 'macos-15'
+    runs-on: 'xcode-27'
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: 'Setup Tools'

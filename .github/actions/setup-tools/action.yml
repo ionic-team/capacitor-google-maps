@@ -11,9 +11,9 @@ runs:
   using: "composite"
   steps:
     - name: Install Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v7
       with:
-        node-version: 22
+        node-version: 24
 
     - name: Install PNPM
       uses: pnpm/action-setup@v6
@@ -44,7 +44,7 @@ runs:
       shell: bash
       run: pnpm install --no-frozen-lockfile
 
-    - name: Set Xcode 26.0  # minimum support Xcode version by Capacitor 8
+    - name: Set Xcode 27.0  # minimum support Xcode version by Capacitor 9
       if: runner.os == 'macOS'
       shell: bash
-      run: sudo xcode-select --switch /Applications/Xcode_26.0.app
+      run: sudo xcode-select --switch /Applications/Xcode_27.0.app
