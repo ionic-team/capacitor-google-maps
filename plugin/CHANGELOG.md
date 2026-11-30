@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [9.0.1](https://github.com/ionic-team/capacitor-google-maps/compare/@capacitor/google-maps@8.0.1...@capacitor/google-maps@9.0.1) (2026-11-30)
+
+**Note:** Version bump only for package @capacitor/google-maps
+
+
+
+
+
 ## [8.0.1](https://github.com/ionic-team/capacitor-google-maps/compare/@capacitor/google-maps@8.0.0...@capacitor/google-maps@8.0.1) (2026-02-11)
 
 
