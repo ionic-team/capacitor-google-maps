@@ -64,6 +64,11 @@ export interface RemoveMarkerArgs {
   markerId: string;
 }
 
+export interface SelectMarkerArgs {
+  id: string;
+  markerId: string;
+}
+
 export interface RemoveMarkersArgs {
   id: string;
   markerIds: string[];
@@ -190,6 +195,7 @@ export interface CapacitorGoogleMapsPlugin extends Plugin {
   addMarkers(args: AddMarkersArgs): Promise<{ ids: string[] }>;
   removeMarker(args: RemoveMarkerArgs): Promise<void>;
   removeMarkers(args: RemoveMarkersArgs): Promise<void>;
+  selectMarker(args: SelectMarkerArgs): Promise<void>;
   addPolygons(args: AddPolygonsArgs): Promise<{ ids: string[] }>;
   removePolygons(args: RemovePolygonsArgs): Promise<void>;
   addCircles(args: AddCirclesArgs): Promise<{ ids: string[] }>;
