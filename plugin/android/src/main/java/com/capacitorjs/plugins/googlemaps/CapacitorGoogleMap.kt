@@ -851,7 +851,8 @@ class CapacitorGoogleMap(
         val markerOptions = MarkerOptions()
         markerOptions.position(marker.position)
         markerOptions.title(marker.title)
-        markerOptions.snippet(marker.snippet)
+        // An empty snippet would still add an empty line to the info window.
+        markerOptions.snippet(marker.snippet.ifEmpty { null })
         markerOptions.alpha(marker.opacity)
         markerOptions.flat(marker.isFlat)
         markerOptions.draggable(marker.draggable)
