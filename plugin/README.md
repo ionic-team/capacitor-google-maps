@@ -389,10 +389,12 @@ Vue({
 * [`addMarkers(...)`](#addmarkers)
 * [`removeMarker(...)`](#removemarker)
 * [`removeMarkers(...)`](#removemarkers)
+* [`animateMarker(...)`](#animatemarker)
 * [`addPolygons(...)`](#addpolygons)
 * [`removePolygons(...)`](#removepolygons)
 * [`addCircles(...)`](#addcircles)
 * [`removeCircles(...)`](#removecircles)
+* [`animateCircle(...)`](#animatecircle)
 * [`addPolylines(...)`](#addpolylines)
 * [`removePolylines(...)`](#removepolylines)
 * [`destroy()`](#destroy)
@@ -571,6 +573,23 @@ removeMarkers(ids: string[]) => Promise<void>
 --------------------
 
 
+### animateMarker(...)
+
+```typescript
+animateMarker(id: string, coordinate: LatLng, duration: number) => Promise<void>
+```
+
+Moves a marker to a new position, animated over the given duration. On web, the marker moves without animation.
+
+| Param            | Type                                      | Description                                   |
+| ---------------- | ----------------------------------------- | --------------------------------------------- |
+| **`id`**         | <code>string</code>                       | The id of the marker to move.                 |
+| **`coordinate`** | <code><a href="#latlng">LatLng</a></code> | The new position of the marker.               |
+| **`duration`**   | <code>number</code>                       | The length of the animation, in milliseconds. |
+
+--------------------
+
+
 ### addPolygons(...)
 
 ```typescript
@@ -623,6 +642,24 @@ removeCircles(ids: string[]) => Promise<void>
 | Param     | Type                  |
 | --------- | --------------------- |
 | **`ids`** | <code>string[]</code> |
+
+--------------------
+
+
+### animateCircle(...)
+
+```typescript
+animateCircle(id: string, center: LatLng, radius: number, duration: number) => Promise<void>
+```
+
+Moves a circle to a new center and radius, animated over the given duration. On web, the circle changes without animation.
+
+| Param          | Type                                      | Description                                   |
+| -------------- | ----------------------------------------- | --------------------------------------------- |
+| **`id`**       | <code>string</code>                       | The id of the circle to move.                 |
+| **`center`**   | <code><a href="#latlng">LatLng</a></code> | The new center of the circle.                 |
+| **`radius`**   | <code>number</code>                       | The new radius of the circle, in meters.      |
+| **`duration`** | <code>number</code>                       | The length of the animation, in milliseconds. |
 
 --------------------
 

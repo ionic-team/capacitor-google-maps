@@ -1,5 +1,8 @@
 package com.capacitorjs.plugins.googlemaps
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.graphics.*
 import android.location.Location
@@ -46,6 +49,8 @@ class CapacitorGoogleMap(
     private val tileOverlays = HashMap<String, CapacitorGoogleMapTileOverlay>()
     private val polygons = HashMap<String, CapacitorGoogleMapsPolygon>()
     private val circles = HashMap<String, CapacitorGoogleMapsCircle>()
+    private val markerAnimators = HashMap<String, ValueAnimator>()
+    private val circleAnimators = HashMap<String, ValueAnimator>()
     private val polylines = HashMap<String, CapacitorGoogleMapPolyline>()        
     private val markerIcons = HashMap<String, Bitmap>()
     private var clusterManager: ClusterManager<CapacitorGoogleMapMarker>? = null
@@ -503,6 +508,32 @@ class CapacitorGoogleMap(
         }
     }
 
+    fun animateMarker(id: String, coordinate: LatLng, durationMs: Long, callback: (error: GoogleMapsError?) -> Unit) {
+        try {
+            googleMap ?: throw GoogleMapNotAvailable()
+
+            val marker = markers[id]
+            marker ?: throw MarkerNotFoundError()
+
+            CoroutineScope(Dispatchers.Main).launch {
+                marker.coordinate = coordinate
+                marker.markerOptions?.position(coordinate)
+
+                val googleMapMarker = marker.googleMapMarker
+                if (googleMapMarker != null) {
+                    val from = googleMapMarker.position
+                    animate(markerAnimators, id, durationMs) { fraction ->
+                        googleMapMarker.position = interpolate(from, coordinate, fraction)
+                    }
+                }
+
+                callback(null)
+            }
+        } catch (e: GoogleMapsError) {
+            callback(e)
+        }
+    }
+
     fun removeMarker(id: String, callback: (error: GoogleMapsError?) -> Unit) {
         try {
             googleMap ?: throw GoogleMapNotAvailable()
@@ -553,6 +584,80 @@ class CapacitorGoogleMap(
         } catch (e: GoogleMapsError) {
             callback(e)
         }
+    }
+
+    fun animateCircle(
+        id: String,
+        center: LatLng,
+        radius: Double,
+        durationMs: Long,
+        callback: (error: GoogleMapsError?) -> Unit
+    ) {
+        try {
+            googleMap ?: throw GoogleMapNotAvailable()
+
+            val circle = circles[id]
+            circle ?: throw InvalidArgumentsError("circle not found")
+
+            CoroutineScope(Dispatchers.Main).launch {
+                circle.center = center
+                circle.radius = radius.toFloat()
+
+                val googleMapsCircle = circle.googleMapsCircle
+                if (googleMapsCircle != null) {
+                    val fromCenter = googleMapsCircle.center
+                    val fromRadius = googleMapsCircle.radius
+                    animate(circleAnimators, id, durationMs) { fraction ->
+                        googleMapsCircle.center = interpolate(fromCenter, center, fraction)
+                        googleMapsCircle.radius = fromRadius + (radius - fromRadius) * fraction
+                    }
+                }
+
+                callback(null)
+            }
+        } catch (e: GoogleMapsError) {
+            callback(e)
+        }
+    }
+
+    /**
+     * Runs [step] with the animation progress, from 0 to 1, on each frame, replacing any animation still running
+     * for the same id. Stops if a step fails, such as when the shape was removed from the map.
+     */
+    private fun animate(
+        animators: HashMap<String, ValueAnimator>,
+        id: String,
+        durationMs: Long,
+        step: (fraction: Double) -> Unit
+    ) {
+        animators[id]?.cancel()
+
+        val animator = ValueAnimator.ofFloat(0f, 1f)
+        animator.duration = durationMs
+        animator.addUpdateListener {
+            try {
+                step(it.animatedFraction.toDouble())
+            } catch (e: Exception) {
+                it.cancel()
+            }
+        }
+        animator.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                if (animators[id] === animation) {
+                    animators.remove(id)
+                }
+            }
+        })
+
+        animators[id] = animator
+        animator.start()
+    }
+
+    private fun interpolate(from: LatLng, to: LatLng, fraction: Double): LatLng {
+        return LatLng(
+            from.latitude + (to.latitude - from.latitude) * fraction,
+            from.longitude + (to.longitude - from.longitude) * fraction
+        )
     }
 
     fun removeCircles(ids: List<String>, callback: (error: GoogleMapsError?) -> Unit) {

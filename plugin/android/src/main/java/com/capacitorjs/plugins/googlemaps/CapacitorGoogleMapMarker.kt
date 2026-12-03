@@ -9,7 +9,8 @@ import org.json.JSONObject
 
 
 class CapacitorGoogleMapMarker(fromJSONObject: JSONObject): ClusterItem {
-    private var coordinate: LatLng = LatLng(0.0, 0.0)
+    var coordinate: LatLng = LatLng(0.0, 0.0)
+        internal set
     var opacity: Float = 1.0f
     override var title: String
     override var snippet: String

@@ -3,6 +3,7 @@ import type { PluginListenerHandle } from '@capacitor/core';
 
 import type {
   CameraConfig,
+  LatLng,
   Marker,
   MapPadding,
   MapListenerCallback,
@@ -42,10 +43,25 @@ export interface GoogleMapInterface {
   addMarkers(markers: Marker[]): Promise<string[]>;
   removeMarker(id: string): Promise<void>;
   removeMarkers(ids: string[]): Promise<void>;
+  /**
+   * Moves a marker to a new position, animated over the given duration. On web, the marker moves without animation.
+   * @param id The id of the marker to move.
+   * @param coordinate The new position of the marker.
+   * @param duration The length of the animation, in milliseconds.
+   */
+  animateMarker(id: string, coordinate: LatLng, duration: number): Promise<void>;
   addPolygons(polygons: Polygon[]): Promise<string[]>;
   removePolygons(ids: string[]): Promise<void>;
   addCircles(circles: Circle[]): Promise<string[]>;
   removeCircles(ids: string[]): Promise<void>;
+  /**
+   * Moves a circle to a new center and radius, animated over the given duration. On web, the circle changes without animation.
+   * @param id The id of the circle to move.
+   * @param center The new center of the circle.
+   * @param radius The new radius of the circle, in meters.
+   * @param duration The length of the animation, in milliseconds.
+   */
+  animateCircle(id: string, center: LatLng, radius: number, duration: number): Promise<void>;
   addPolylines(polylines: Polyline[]): Promise<string[]>;
   removePolylines(ids: string[]): Promise<void>;
   destroy(): Promise<void>;
@@ -420,6 +436,23 @@ export class GoogleMap {
     });
   }
 
+  /**
+   * Move a marker to a new position, animated over the given duration
+   *
+   * @param id id of the marker to move
+   * @param coordinate new position of the marker
+   * @param duration length of the animation, in milliseconds
+   * @returns
+   */
+  async animateMarker(id: string, coordinate: LatLng, duration: number): Promise<void> {
+    return CapacitorGoogleMaps.animateMarker({
+      id: this.id,
+      markerId: id,
+      coordinate,
+      duration,
+    });
+  }
+
   async addPolygons(polygons: Polygon[]): Promise<string[]> {
     const res = await CapacitorGoogleMaps.addPolygons({
       id: this.id,
@@ -458,6 +491,25 @@ export class GoogleMap {
     return CapacitorGoogleMaps.removeCircles({
       id: this.id,
       circleIds: ids,
+    });
+  }
+
+  /**
+   * Move a circle to a new center and radius, animated over the given duration
+   *
+   * @param id id of the circle to move
+   * @param center new center of the circle
+   * @param radius new radius of the circle, in meters
+   * @param duration length of the animation, in milliseconds
+   * @returns
+   */
+  async animateCircle(id: string, center: LatLng, radius: number, duration: number): Promise<void> {
+    return CapacitorGoogleMaps.animateCircle({
+      id: this.id,
+      circleId: id,
+      center,
+      radius,
+      duration,
     });
   }
 

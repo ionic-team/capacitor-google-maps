@@ -81,6 +81,7 @@ public class Map {
     var tileOverlays = [Int: GMSURLTileLayer]()
     var polygons = [Int: GMSPolygon]()
     var circles = [Int: GMSCircle]()
+    private var circleAnimations = [Int: Timer]()
     var polylines = [Int: GMSPolyline]()
     var markerIcons = [String: UIImage]()
 
@@ -428,6 +429,20 @@ public class Map {
         }
     }
 
+    /// Moves a marker over `duration` seconds. The SDK animates a position change made in a transaction.
+    func animateMarker(id: Int, to coordinate: CLLocationCoordinate2D, duration: Double) throws {
+        guard let marker = self.markers[id] else {
+            throw GoogleMapErrors.markerNotFound
+        }
+
+        DispatchQueue.main.async {
+            CATransaction.begin()
+            CATransaction.setAnimationDuration(duration)
+            marker.position = coordinate
+            CATransaction.commit()
+        }
+    }
+
     func removeMarker(id: Int) throws {
         if let marker = self.markers[id] {
             DispatchQueue.main.async {
@@ -452,6 +467,42 @@ public class Map {
                     self.polygons.removeValue(forKey: id)
                 }
             }
+        }
+    }
+
+    /// Moves a circle to a new center and radius over `duration` seconds, one step per frame, as the SDK
+    /// does not animate circles.
+    func animateCircle(id: Int, center: CLLocationCoordinate2D, radius: Double, duration: Double) throws {
+        guard let circle = self.circles[id] else {
+            throw GoogleMapErrors.invalidArguments("circle not found")
+        }
+
+        DispatchQueue.main.async {
+            self.circleAnimations[id]?.invalidate()
+
+            let fromCenter = circle.position
+            let fromRadius = circle.radius
+            let start = CACurrentMediaTime()
+            let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] timer in
+                guard let self = self, self.circles[id] != nil else {
+                    timer.invalidate()
+                    return
+                }
+
+                let fraction = duration > 0 ? min(1, (CACurrentMediaTime() - start) / duration) : 1
+                circle.position = CLLocationCoordinate2D(
+                    latitude: fromCenter.latitude + (center.latitude - fromCenter.latitude) * fraction,
+                    longitude: fromCenter.longitude + (center.longitude - fromCenter.longitude) * fraction
+                )
+                circle.radius = fromRadius + (radius - fromRadius) * fraction
+
+                if fraction >= 1 {
+                    timer.invalidate()
+                    self.circleAnimations.removeValue(forKey: id)
+                }
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            self.circleAnimations[id] = timer
         }
     }
 
