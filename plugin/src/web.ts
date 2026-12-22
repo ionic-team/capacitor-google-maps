@@ -353,6 +353,10 @@ export class CapacitorGoogleMapsWeb extends WebPlugin implements CapacitorGoogle
     }
   }
 
+  async selectMarker(): Promise<void> {
+    throw new Error('Method not supported on web.');
+  }
+
   async addPolygons(args: AddPolygonsArgs): Promise<{ ids: string[] }> {
     const polygonIds: string[] = [];
     const map = this.maps[args.id];

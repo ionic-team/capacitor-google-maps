@@ -428,6 +428,16 @@ public class Map {
         }
     }
 
+    func selectMarker(id: Int) throws {
+        guard let marker = self.markers[id] else {
+            throw GoogleMapErrors.markerNotFound
+        }
+
+        DispatchQueue.main.async {
+            self.mapViewController.GMapView.selectedMarker = marker
+        }
+    }
+
     func removeMarker(id: Int) throws {
         if let marker = self.markers[id] {
             DispatchQueue.main.async {

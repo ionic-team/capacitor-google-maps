@@ -80,6 +80,7 @@ public class CapacitorGoogleMapsPlugin: CAPPlugin, GMSMapViewDelegate, CAPBridge
         CAPPluginMethod(name: "addCircles", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removeMarker", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removeMarkers", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "selectMarker", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removeCircles", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removePolygons", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removePolylines", returnType: CAPPluginReturnPromise),
@@ -358,6 +359,28 @@ public class CapacitorGoogleMapsPlugin: CAPPlugin, GMSMapViewDelegate, CAPBridge
             }
 
             try map.removeMarkers(ids: ids)
+
+            call.resolve()
+        } catch {
+            handleError(call, error: error)
+        }
+    }
+
+    @objc func selectMarker(_ call: CAPPluginCall) {
+        do {
+            guard let id = call.getString("id") else {
+                throw GoogleMapErrors.invalidMapId
+            }
+
+            guard let markerIdString = call.getString("markerId"), let markerId = Int(markerIdString) else {
+                throw GoogleMapErrors.invalidArguments("markerId is invalid or missing")
+            }
+
+            guard let map = self.maps[id] else {
+                throw GoogleMapErrors.mapNotFound
+            }
+
+            try map.selectMarker(id: markerId)
 
             call.resolve()
         } catch {

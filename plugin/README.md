@@ -389,6 +389,7 @@ Vue({
 * [`addMarkers(...)`](#addmarkers)
 * [`removeMarker(...)`](#removemarker)
 * [`removeMarkers(...)`](#removemarkers)
+* [`selectMarker(...)`](#selectmarker)
 * [`addPolygons(...)`](#addpolygons)
 * [`removePolygons(...)`](#removepolygons)
 * [`addCircles(...)`](#addcircles)
@@ -567,6 +568,21 @@ removeMarkers(ids: string[]) => Promise<void>
 | Param     | Type                  |
 | --------- | --------------------- |
 | **`ids`** | <code>string[]</code> |
+
+--------------------
+
+
+### selectMarker(...)
+
+```typescript
+selectMarker(id: string) => Promise<void>
+```
+
+Selects a marker and opens its info window, as tapping the marker does. Not supported on web.
+
+| Param    | Type                | Description                     |
+| -------- | ------------------- | ------------------------------- |
+| **`id`** | <code>string</code> | The id of the marker to select. |
 
 --------------------
 

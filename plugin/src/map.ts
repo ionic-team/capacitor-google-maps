@@ -42,6 +42,11 @@ export interface GoogleMapInterface {
   addMarkers(markers: Marker[]): Promise<string[]>;
   removeMarker(id: string): Promise<void>;
   removeMarkers(ids: string[]): Promise<void>;
+  /**
+   * Selects a marker and opens its info window, as tapping the marker does. Not supported on web.
+   * @param id The id of the marker to select.
+   */
+  selectMarker(id: string): Promise<void>;
   addPolygons(polygons: Polygon[]): Promise<string[]>;
   removePolygons(ids: string[]): Promise<void>;
   addCircles(circles: Circle[]): Promise<string[]>;
@@ -417,6 +422,19 @@ export class GoogleMap {
     return CapacitorGoogleMaps.removeMarkers({
       id: this.id,
       markerIds: ids,
+    });
+  }
+
+  /**
+   * Select a marker and open its info window, as tapping the marker does
+   *
+   * @param id id of the marker to select
+   * @returns
+   */
+  async selectMarker(id: string): Promise<void> {
+    return CapacitorGoogleMaps.selectMarker({
+      id: this.id,
+      markerId: id,
     });
   }
 
