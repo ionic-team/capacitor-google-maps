@@ -5,6 +5,7 @@
       "conventionalCommits": true,
       "createRelease": "github",
       "message": "chore(release): publish [skip ci]",
+      "private": false,
       "tagVersionPrefix": ""
     }
   },
