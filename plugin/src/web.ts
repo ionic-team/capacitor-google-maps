@@ -18,6 +18,7 @@ import type {
   RemoveMarkerArgs,
   TrafficLayerArgs,
   RemoveMarkersArgs,
+  AnimateMarkerArgs,
   MapBoundsContainsArgs,
   EnableClusteringArgs,
   FitBoundsArgs,
@@ -26,6 +27,7 @@ import type {
   RemovePolygonsArgs,
   AddCirclesArgs,
   RemoveCirclesArgs,
+  AnimateCircleArgs,
   AddPolylinesArgs,
   RemovePolylinesArgs,
   RemoveTileOverlayArgs,
@@ -353,6 +355,14 @@ export class CapacitorGoogleMapsWeb extends WebPlugin implements CapacitorGoogle
     }
   }
 
+  async animateMarker(_args: AnimateMarkerArgs): Promise<void> {
+    // Not animated on web: the marker moves at once.
+    const marker = this.maps[_args.id].markers[_args.markerId];
+    if (marker) {
+      marker.position = _args.coordinate;
+    }
+  }
+
   async addPolygons(args: AddPolygonsArgs): Promise<{ ids: string[] }> {
     const polygonIds: string[] = [];
     const map = this.maps[args.id];
@@ -406,6 +416,15 @@ export class CapacitorGoogleMapsWeb extends WebPlugin implements CapacitorGoogle
     for (const id of args.circleIds) {
       map.circles[id].setMap(null);
       delete map.circles[id];
+    }
+  }
+
+  async animateCircle(args: AnimateCircleArgs): Promise<void> {
+    // Not animated on web: the circle changes at once.
+    const circle = this.maps[args.id].circles[args.circleId];
+    if (circle) {
+      circle.setCenter(args.center);
+      circle.setRadius(args.radius);
     }
   }
 

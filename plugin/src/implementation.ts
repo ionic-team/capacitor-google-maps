@@ -64,6 +64,13 @@ export interface RemoveMarkerArgs {
   markerId: string;
 }
 
+export interface AnimateMarkerArgs {
+  id: string;
+  markerId: string;
+  coordinate: LatLng;
+  duration: number;
+}
+
 export interface RemoveMarkersArgs {
   id: string;
   markerIds: string[];
@@ -92,6 +99,14 @@ export interface AddCirclesArgs {
 export interface RemoveCirclesArgs {
   id: string;
   circleIds: string[];
+}
+
+export interface AnimateCircleArgs {
+  id: string;
+  circleId: string;
+  center: LatLng;
+  radius: number;
+  duration: number;
 }
 export interface AddPolylinesArgs {
   id: string;
@@ -190,10 +205,12 @@ export interface CapacitorGoogleMapsPlugin extends Plugin {
   addMarkers(args: AddMarkersArgs): Promise<{ ids: string[] }>;
   removeMarker(args: RemoveMarkerArgs): Promise<void>;
   removeMarkers(args: RemoveMarkersArgs): Promise<void>;
+  animateMarker(args: AnimateMarkerArgs): Promise<void>;
   addPolygons(args: AddPolygonsArgs): Promise<{ ids: string[] }>;
   removePolygons(args: RemovePolygonsArgs): Promise<void>;
   addCircles(args: AddCirclesArgs): Promise<{ ids: string[] }>;
   removeCircles(args: RemoveCirclesArgs): Promise<void>;
+  animateCircle(args: AnimateCircleArgs): Promise<void>;
   addPolylines(args: AddPolylinesArgs): Promise<{ ids: string[] }>;
   removePolylines(args: RemovePolylinesArgs): Promise<void>;
   enableClustering(args: EnableClusteringArgs): Promise<void>;

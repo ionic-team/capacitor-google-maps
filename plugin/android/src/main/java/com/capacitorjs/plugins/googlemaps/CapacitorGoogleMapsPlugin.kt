@@ -509,6 +509,41 @@ class CapacitorGoogleMapsPlugin : Plugin(), OnMapsSdkInitializedCallback {
      }
 
     @PluginMethod
+    fun animateCircle(call: PluginCall) {
+        try {
+            val id = call.getString("id")
+            id ?: throw InvalidMapIdError()
+
+            val circleId = call.getString("circleId")
+            circleId ?: throw InvalidArgumentsError("circleId is invalid or missing")
+
+            val centerObject = call.getObject("center")
+            centerObject ?: throw InvalidArgumentsError("center object is missing")
+            val center = createLatLng(centerObject)
+
+            val radius = call.getDouble("radius")
+            radius ?: throw InvalidArgumentsError("radius is invalid or missing")
+
+            val duration = (call.getInt("duration") ?: 0).toLong()
+
+            val map = maps[id]
+            map ?: throw MapNotFoundError()
+
+            map.animateCircle(circleId, center, radius, duration) { err ->
+                if (err != null) {
+                    handleError(call, err)
+                } else {
+                    call.resolve()
+                }
+            }
+        } catch (e: GoogleMapsError) {
+            handleError(call, e)
+        } catch (e: Exception) {
+            handleError(call, e)
+        }
+    }
+
+    @PluginMethod
     fun removeCircles(call: PluginCall) {
         try {
             val id = call.getString("id")
@@ -585,6 +620,38 @@ class CapacitorGoogleMapsPlugin : Plugin(), OnMapsSdkInitializedCallback {
                 }
 
                 call.resolve()
+            }
+        } catch (e: GoogleMapsError) {
+            handleError(call, e)
+        } catch (e: Exception) {
+            handleError(call, e)
+        }
+    }
+
+    @PluginMethod
+    fun animateMarker(call: PluginCall) {
+        try {
+            val id = call.getString("id")
+            id ?: throw InvalidMapIdError()
+
+            val markerId = call.getString("markerId")
+            markerId ?: throw InvalidArgumentsError("markerId is invalid or missing")
+
+            val coordinateObject = call.getObject("coordinate")
+            coordinateObject ?: throw InvalidArgumentsError("coordinate object is missing")
+            val coordinate = createLatLng(coordinateObject)
+
+            val duration = (call.getInt("duration") ?: 0).toLong()
+
+            val map = maps[id]
+            map ?: throw MapNotFoundError()
+
+            map.animateMarker(markerId, coordinate, duration) { err ->
+                if (err != null) {
+                    handleError(call, err)
+                } else {
+                    call.resolve()
+                }
             }
         } catch (e: GoogleMapsError) {
             handleError(call, e)

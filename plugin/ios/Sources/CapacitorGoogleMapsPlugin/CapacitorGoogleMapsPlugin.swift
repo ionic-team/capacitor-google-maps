@@ -80,7 +80,9 @@ public class CapacitorGoogleMapsPlugin: CAPPlugin, GMSMapViewDelegate, CAPBridge
         CAPPluginMethod(name: "addCircles", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removeMarker", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removeMarkers", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "animateMarker", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removeCircles", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "animateCircle", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removePolygons", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removePolylines", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "enableClustering", returnType: CAPPluginReturnPromise),
@@ -365,6 +367,34 @@ public class CapacitorGoogleMapsPlugin: CAPPlugin, GMSMapViewDelegate, CAPBridge
         }
     }
 
+    @objc func animateMarker(_ call: CAPPluginCall) {
+        do {
+            guard let id = call.getString("id") else {
+                throw GoogleMapErrors.invalidMapId
+            }
+
+            guard let markerIdString = call.getString("markerId"), let markerId = Int(markerIdString) else {
+                throw GoogleMapErrors.invalidArguments("markerId is invalid or missing")
+            }
+
+            guard let coordinateObject = call.getObject("coordinate") else {
+                throw GoogleMapErrors.invalidArguments("coordinate object is missing")
+            }
+            let coordinate = try getCLLocationCoordinate(coordinateObject)
+
+            guard let map = self.maps[id] else {
+                throw GoogleMapErrors.mapNotFound
+            }
+
+            let duration = (call.getDouble("duration") ?? 0) / 1000
+            try map.animateMarker(id: markerId, to: coordinate, duration: duration)
+
+            call.resolve()
+        } catch {
+            handleError(call, error: error)
+        }
+    }
+
     @objc func removeMarker(_ call: CAPPluginCall) {
         do {
             guard let id = call.getString("id") else {
@@ -526,6 +556,38 @@ public class CapacitorGoogleMapsPlugin: CAPPlugin, GMSMapViewDelegate, CAPBridge
             call.resolve(["ids": ids.map({ id in
                 return String(id)
             })])
+        } catch {
+            handleError(call, error: error)
+        }
+    }
+
+    @objc func animateCircle(_ call: CAPPluginCall) {
+        do {
+            guard let id = call.getString("id") else {
+                throw GoogleMapErrors.invalidMapId
+            }
+
+            guard let circleIdString = call.getString("circleId"), let circleId = Int(circleIdString) else {
+                throw GoogleMapErrors.invalidArguments("circleId is invalid or missing")
+            }
+
+            guard let centerObject = call.getObject("center") else {
+                throw GoogleMapErrors.invalidArguments("center object is missing")
+            }
+            let center = try getCLLocationCoordinate(centerObject)
+
+            guard let radius = call.getDouble("radius") else {
+                throw GoogleMapErrors.invalidArguments("radius is invalid or missing")
+            }
+
+            guard let map = self.maps[id] else {
+                throw GoogleMapErrors.mapNotFound
+            }
+
+            let duration = (call.getDouble("duration") ?? 0) / 1000
+            try map.animateCircle(id: circleId, center: center, radius: radius, duration: duration)
+
+            call.resolve()
         } catch {
             handleError(call, error: error)
         }
